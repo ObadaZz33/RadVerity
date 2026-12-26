@@ -1,0 +1,193 @@
+{
+  "title": "Cup Loop · Shared returns for campus cafés",
+  "language": "en",
+  "state": "success",
+  "selfScores": {
+    "product": 50,
+    "process": 83,
+    "position": 33,
+    "paradigm": 75
+  },
+  "chartStats": {
+    "feasibility": 80,
+    "adoptionRisk": 50
+  },
+  "comparisonIdeas": [
+    {
+      "id": "single",
+      "title": "Single café deposit",
+      "scores": {
+        "product": 25,
+        "process": 33,
+        "position": 17,
+        "paradigm": 25
+      }
+    },
+    {
+      "id": "library",
+      "title": "Library pickup",
+      "scores": {
+        "product": 25,
+        "process": 50,
+        "position": 75,
+        "paradigm": 33
+      }
+    }
+  ],
+  "report": {
+    "summary": {
+      "understanding": "A student borrows a reusable cup at a campus café and returns it at any partner counter. A shared collection route brings clean cups back to each café.",
+      "verdict": "The most interesting change is where a cup can go after the last sip. Test the handoff between cafés before investing in custom cups.",
+      "strengths": [
+        "A return can fit the walk to the next class.",
+        "Two counters can test the whole loop."
+      ],
+      "gaps": [
+        "Will each café accept cups it did not issue?",
+        "How much staff time does each return take?"
+      ],
+      "firstStep": "Give two cafés 50 numbered cups for one week. Record where each cup comes back and how long it takes to put it back into use."
+    },
+    "dims": {
+      "product": {
+        "score": 25,
+        "meaning": "The object in the customer’s hand.",
+        "evidence": [
+          "Students borrow a washable cup."
+        ],
+        "comparison": "A café can already lend a cup against a deposit.",
+        "rationale": "The cup itself changes very little.",
+        "strengths": [
+          "Standard cups keep the pilot simple."
+        ],
+        "limitations": [
+          "A new design could add cost without helping returns."
+        ],
+        "improvement": "Use an existing dishwasher-safe design.",
+        "validation": "Compare drink orders with and without the option.",
+        "selfAssessmentDifference": "Your rating includes convenience. Most of that benefit comes from the return process."
+      },
+      "process": {
+        "score": 75,
+        "meaning": "How partners issue, collect and redistribute cups.",
+        "evidence": [
+          "Any partner can accept a cup."
+        ],
+        "comparison": "A single-counter deposit requires a trip back to the same shop.",
+        "rationale": "Independent counters must reconcile inventory and share washing capacity.",
+        "strengths": [
+          "Students can return a cup along their route."
+        ],
+        "limitations": [
+          "One counter may accumulate the entire stock."
+        ],
+        "improvement": "Assign one partner to rebalance cups at noon.",
+        "validation": "Measure the share returned at a different counter.",
+        "selfAssessmentDifference": "The network is the largest change, though washing and collection are familiar tasks."
+      },
+      "position": {
+        "score": 25,
+        "meaning": "Which customers the service reaches.",
+        "evidence": [
+          "The first users already buy campus coffee."
+        ],
+        "comparison": "The locations and audience remain familiar.",
+        "rationale": "The service changes convenience for existing customers.",
+        "strengths": [
+          "The team can interview customers in line."
+        ],
+        "limitations": [
+          "Some students may bring their own cup already."
+        ],
+        "improvement": "Focus on students who cross campus between classes.",
+        "validation": "Ask ten commuters about their last three purchases.",
+        "selfAssessmentDifference": "The proposed audience overlaps with existing buyers."
+      },
+      "paradigm": {
+        "score": 50,
+        "meaning": "Who pays and who takes responsibility.",
+        "evidence": [
+          "Cafés share a common pool of cups."
+        ],
+        "comparison": "A traditional shop is responsible only for its own stock.",
+        "rationale": "Sharing losses changes incentives, even with a familiar deposit.",
+        "strengths": [
+          "A shared fleet can serve several small locations."
+        ],
+        "limitations": [
+          "Nobody has agreed to cover lost inventory."
+        ],
+        "improvement": "Write a one-page agreement on deposits and losses.",
+        "validation": "Ask both managers to sign the same pilot terms.",
+        "selfAssessmentDifference": "The operating agreement changes more than the source of revenue."
+      }
+    },
+    "similar": [],
+    "demand": {
+      "customers": "Students who buy a drink between classes.",
+      "problem": "Returning to the original café can mean a long detour.",
+      "alternatives": "Use a disposable cup or carry a personal one.",
+      "switchingReason": "Return at the next stop without carrying an empty cup all day.",
+      "evidence": "This fictional scenario includes no customer interviews.",
+      "gaps": [
+        "Deposit tolerance and repeat usage are unknown."
+      ],
+      "test": "Offer both options at the same counter and count second uses over a week."
+    },
+    "assets": {
+      "requirements": [
+        "Two participating cafés",
+        "Numbered cups and washing facilities"
+      ],
+      "control": "Café operators control counter space and staff time.",
+      "access": "Both managers must approve shared returns.",
+      "defensibility": "Reliable pickup agreements would be harder to replicate than the cups.",
+      "feasibility": "Start with a paper log before building software."
+    },
+    "risks": [
+      {
+        "title": "One café runs out of clean cups",
+        "priority": "high",
+        "reason": "Foot traffic may favor one direction.",
+        "impact": "The next customer cannot borrow a cup.",
+        "mitigation": "Count clean stock twice a day and schedule a transfer.",
+        "unknown": "How many cups must move during lunch?"
+      }
+    ],
+    "opportunities": [
+      {
+        "title": "Make the return route visible",
+        "explanation": "A small map may be enough to help customers find the next counter.",
+        "test": "Alternate days with and without a map and compare returns."
+      }
+    ],
+    "actionPlan": [
+      {
+        "goal": "Agree on responsibilities",
+        "action": "Walk the route with both café managers.",
+        "success": "Both accept the same loss and cleaning policy."
+      },
+      {
+        "goal": "Test cross-café returns",
+        "action": "Track 50 numbered cups for seven days.",
+        "success": "At least 15 return at a different counter."
+      },
+      {
+        "goal": "Check operating effort",
+        "action": "Time each handoff during the lunch rush.",
+        "success": "The median handoff takes less than 30 seconds."
+      }
+    ],
+    "confidence": {
+      "level": "low",
+      "reason": "This fictional example illustrates a decision before a pilot.",
+      "assumptions": [
+        "Two cafés can share washing capacity."
+      ],
+      "missing": [
+        "Actual returns, costs and uptake."
+      ],
+      "basis": "The example is hand-written. Its thresholds are proposed pilot targets."
+    }
+  }
+}

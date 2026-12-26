@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /saved-ideas
+
+Sitemap: https://radverity.com/sitemap.xml

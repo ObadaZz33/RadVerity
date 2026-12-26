@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.jpeg binary
+*.png binary
+*.webp binary
+client/utilities.css linguist-generated=true
+pnpm-lock.yaml linguist-generated=true

@@ -1,0 +1,125 @@
+.site-info {
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 32px auto 0;
+  padding: 42px 28px 52px;
+  border-top: 1px solid #31465c;
+  color: #c6d5e7;
+  line-height: 1.9;
+  scroll-margin-top: 90px;
+}
+.site-info header {
+  max-width: 760px;
+  margin-bottom: 30px;
+}
+.site-info .site-info-brand {
+  color: #ffb62e;
+  letter-spacing: 0.16em;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+.site-info h2 {
+  color: #f2f7ff;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.4;
+  margin: 0 0 12px;
+}
+.site-info h3 {
+  color: #f2f7ff;
+  font-size: 19px;
+  margin: 26px 0 8px;
+}
+.site-info p {
+  font-size: 16px;
+  margin: 0 0 16px;
+}
+.site-info-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+.site-info-columns article {
+  min-width: 0;
+}
+.site-info a,
+.main-footer a {
+  color: #6ee7bf;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.site-info-return {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 10px 0;
+  min-height: 44px;
+}
+.site-info a:focus-visible,
+.main-footer a:focus-visible {
+  outline: 2px solid #ffb62e;
+  outline-offset: 5px;
+}
+.site-info [lang='ar'] {
+  line-height: 2;
+}
+.site-info [lang='ar'] h3 {
+  font-weight: 700;
+}
+.site-info .site-info-brand [lang='ar'] {
+  letter-spacing: normal;
+}
+.intro-section {
+  scroll-margin-top: 90px;
+}
+.intro-card {
+  margin-top: 28px;
+  max-width: 960px;
+}
+.intro-brand {
+  color: #ffb62e;
+  font-weight: 700;
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+.intro-copy {
+  color: #c6d5e7;
+  font-size: 16px;
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+.intro-copy h3 {
+  color: #f2f7ff;
+  font-size: 21px;
+  line-height: 1.5;
+  margin: 30px 0 10px;
+}
+.intro-copy h3:first-child {
+  margin-top: 0;
+}
+.intro-copy p {
+  margin: 0 0 22px;
+  max-width: 78ch;
+}
+.intro-copy[lang='ar'] {
+  line-height: 2;
+}
+.intro-next {
+  display: flex;
+  justify-content: flex-end;
+}
+.intro-next .button {
+  min-width: 140px;
+}
+@media (max-width: 700px) {
+  .site-info {
+    padding: 30px 20px;
+  }
+  .site-info-columns {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .site-info-columns article + article {
+    border-top: 1px solid #31465c;
+    padding-top: 12px;
+  }
+}
