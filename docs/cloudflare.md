@@ -2,7 +2,7 @@
 
 ## What happens on Finish
 
-The browser creates a random receipt and keeps it on the visitor's device. The site validates the submission, saves it in the existing D1 database and stores a hash of the receipt. The site calls a second Worker over HTTPS. Only this second Worker has the Workers AI binding. It verifies the shared secret, uses Qwen3 Embedding 0.6B with a trained RadVerity classifier to choose an experiment, and calls Llama 3.3 70B Instruct FP8 Fast to write the report. No desktop task or separate visitor login is needed.
+The browser creates a random receipt and keeps it on the visitor's device. The site validates the submission, saves it in the existing D1 database and stores a hash of the receipt. The site calls a second Worker over HTTPS. Only this second Worker has the Workers AI binding. It verifies the shared secret, uses Qwen3 Embedding 0.6B with a trained RadVerity classifier to choose an experiment, and calls Llama to write the report. No desktop task or separate visitor login is needed.
 
 The [analyst](../worker/cloudflare-report.js) uses the four dimensions, compares with ordinary practice, asks for the most relevant answer in each dimension and requests measurable tests. The site inserts the selected answers verbatim, checks the output and calculates the comparison against self-ratings. The founder's numeric self-ratings stay out of the model prompt. Read about [the experiment selector](training.md) and [how to evaluate the reports](analysis-evaluation.md).
 

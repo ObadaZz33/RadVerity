@@ -4,7 +4,7 @@ RadVerity trains a six-class model to choose a validation experiment from a foun
 
 ## What learns from examples
 
-[Qwen3 Embedding 0.6B](https://developers.cloudflare.com/workers-ai/models/qwen3-embedding-0.6b/) on Cloudflare Workers AI converts the description to 1,024 numbers. We train a linear classifier on those vectors and deploy [its weights](../cloudflare/experiment-model.json) with the AI Worker. The Qwen encoder and [Llama 3.3 70B report writer](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) keep their original weights.
+[Qwen3 Embedding 0.6B](https://developers.cloudflare.com/workers-ai/models/qwen3-embedding-0.6b/) on Cloudflare Workers AI converts the description to 1,024 numbers. We train a linear classifier on those vectors and deploy [its weights](../cloudflare/experiment-model.json) with the AI Worker. The Qwen encoder and [Llama report writer](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/) keep their original weights.
 
 The classifier can select a walk-in retail test, a two-sided marketplace trial, a business software comparison, a shared delivery pilot or a subscription renewal test. A sixth class skips the hint. Only a fixed [English or Arabic suggestion](../worker/coaching.js) can enter the system prompt. The report writer still has to check whether the experiment fits the idea. The classifier has no access to scores, customer accounts or archived reports.
 
