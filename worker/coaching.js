@@ -1,7 +1,7 @@
 import model from '../training/weights.json' with { type: 'json' };
 import { features } from '../training/features.js';
 
-const notes = {
+export const notes = {
   retail: {
     en: 'If relevant, test the location with a temporary stall. Count passersby, paying customers and margin before committing to rent.',
     ar: 'إذا ناسب الفكرة، اختبر الموقع ببسطة مؤقتة. احسب عدد المارة والمشترين وهامش الربح قبل الالتزام بالإيجار.',

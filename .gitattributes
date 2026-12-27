@@ -4,3 +4,4 @@
 *.webp binary
 client/utilities.css linguist-generated=true
 pnpm-lock.yaml linguist-generated=true
+cloudflare/experiment-model.json linguist-generated=true

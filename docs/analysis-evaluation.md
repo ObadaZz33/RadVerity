@@ -1,6 +1,6 @@
 # Evaluating RadVerity’s analyst
 
-The [Cloudflare adapter](../worker/cloudflare-report.js) passes a rubric and two unrelated scoring examples to the model at request time. No customer report or other customer's answers become training data. This is prompt calibration. It does not alter the model’s weights.
+The [Cloudflare adapter](../worker/cloudflare-report.js) passes a rubric and two unrelated scoring examples to the model at request time. No customer report or other customer's answers become training data. This rubric guides the report writer. A separately [trained classifier](training.md) can add a fixed experiment hint to the system prompt. The writer’s weights remain unchanged.
 
 ## Checks without an AI account
 

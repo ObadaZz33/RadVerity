@@ -52,7 +52,7 @@ The example is hand-written and available only in local preview. Generating a re
 
 ## Engineering
 
-The React workspace handles the questionnaire and scoring in the browser. When a visitor presses **Finish**, the site saves the submission in D1, asks [Cloudflare Workers AI](docs/cloudflare.md) for an independent review and validates it before display. The review runs on the server without a desktop processor. A [bilingual classifier](docs/training.md) suggests a practical experiment when it recognizes the business model.
+The React workspace handles the questionnaire and scoring in the browser. When a visitor presses **Finish**, the site saves the submission in D1, asks [Cloudflare Workers AI](docs/cloudflare.md) for an independent review and validates it before display. The review runs on the server without a desktop processor. A [bilingual classifier](docs/training.md) trained on 128 fictional examples uses Qwen embeddings to suggest one practical test. Llama 3.3 70B writes the report. The classifier matched 41 of 42 held-out experiment choices, including cases where it should skip a suggestion.
 
 | Start here | Purpose |
 | --- | --- |

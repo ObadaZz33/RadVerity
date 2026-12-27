@@ -1,0 +1,70 @@
+{
+  "retail": [
+    "A fruit stand at the bus stop for commuters to pick up breakfast",
+    "My sister and I want to lease a corner unit by the souk to sell affordable shoes",
+    "People walking past the stadium can come inside and buy fan scarves",
+    "A small florist near the station selling bouquets over the counter",
+    "قبل ما نستأجر بدنا نبيع حلويات للناس اللي بتمر من هون",
+    "نقطة بيع قرب مواقف الباصات تقدم فطائر للموظفين صباحاً",
+    "نفكّر نفتح دكان أدوات منزلية بجانب المخبز ونبيع مباشرة لسكان المنطقة",
+    "بسطات للعطور في مدخل مركز التسوق يتوقف عندها الزوار للشراء"
+  ],
+  "marketplace": [
+    "Home chefs post menus and neighbors hire them through us for dinner parties",
+    "We introduce landlords to people who need a spare room and take a fee when they agree",
+    "School clubs hire independent photographers through a directory we run",
+    "Studios with empty seats accept reservations made by visiting artists through our site",
+    "تطبيق يعرض فيه أصحاب الشقق غرفهم ليحجزها الطلاب برسوم وساطة",
+    "اللي بده مصور لعرسه بيلاقي مصور مستقل عندنا وبندبر الحجز",
+    "نوفّق بين ورش الخياطة ومحلات الأزياء ونأخذ نسبة من العقد",
+    "تسجل الأسر حاجتها إلى دروس خاصة ويختار المعلمون الطلبات المناسبة عبر موقعنا"
+  ],
+  "software": [
+    "A tool for office administrators to reconcile vendor payments against purchase orders",
+    "Warehouse supervisors record missing items by voice instead of filling in a spreadsheet",
+    "Our plugin checks client proposals for missing approvals before the agency sends them",
+    "An internal web app to assign call center shifts to available agents",
+    "أداة لموظفي شركة نقل تحوّل الإيصالات المصورة إلى قيود محاسبية",
+    "بدل جداول إكسل عنا تطبيق بينظم دوام الموظفين بالمكتب",
+    "لوحة تحكم تتيح لمدير الفرع مراجعة طلبات الشراء قبل اعتمادها",
+    "إضافة للمتصفح تكشف أخطاء إدخال البيانات لدى موظفي التأمين"
+  ],
+  "delivery": [
+    "Three independent shops load their outgoing packages onto one truck each day",
+    "Consolidate the shipments of nearby producers and send them to the city together",
+    "Independent grocers split transport expenses by taking turns driving the same truck",
+    "One courier collects parcels at every workshop in a block before a single run downtown",
+    "منحط شغل كذا معمل بسيارة وحدة ومنوصله للمدينة سوا",
+    "تتقاسم تعاونيات صغيرة مصاريف شاحنة تنقل منتجاتها إلى سوق الجملة",
+    "يجمع مندوب واحد طرود عدة متاجر ويوزعها في جولة مسائية",
+    "محلات الأثاث تتقاسم تكلفة نقل الطلبات الكبيرة بشاحنة واحدة"
+  ],
+  "subscription": [
+    "Users keep access to the archives by paying a yearly fee",
+    "Every four weeks we send fresh paint sets and charge the same card until the artist opts out",
+    "Customers pay a recurring fee for new razor blades with an option to pause",
+    "Members are billed every season for a box of locally grown vegetables",
+    "كل أسبوعين منبعت علبة قهوة ومنخصم حقها لحد ما يلغي الزبون",
+    "يدفع القارئ مبلغاً سنوياً للاستمرار في الوصول إلى المقالات الحصرية",
+    "تجديد ربع سنوي مقابل استلام باقة من البذور الموسمية",
+    "عضوية مدفوعة تتيح استعمال الاستوديو ما دام المشترك يسدد الرسوم الدورية"
+  ],
+  "other": [
+    "A free calendar for community volunteers to plan a school fair",
+    "Sell hand-printed invitations from my own website, posted individually on demand",
+    "My father repairs broken lawnmowers in his garage by appointment",
+    "A low-power sensor to monitor water levels in a tank",
+    "A family records bedtime stories to share privately with relatives",
+    "We build an electric engine for courier vehicles",
+    "Students borrow instruments for free from the music department",
+    "A one-time paid online workshop teaching adults how to photograph birds",
+    "ألعاب ورقية لتعليم الحساب للأطفال في الصف",
+    "دروس تطوعية لمساعدة الطلاب على مراجعة الفيزياء",
+    "أنشر وصفاتي على صفحة مجانية كل يوم جمعة",
+    "نبتكر مادة لتبريد الصناديق أثناء النقل",
+    "بيع لوحاتي على صفحتي الشخصية وإرسال كل طلب بالبريد",
+    "تطوير مرشح مياه صغير للاستخدام في الرحلات",
+    "ورشة فنية مدفوعة لمرة واحدة لتعليم الرسم بالزيت",
+    "موقع شخصي لحفظ صور العائلة دون رسوم"
+  ]
+}
