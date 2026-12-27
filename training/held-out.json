@@ -1,0 +1,56 @@
+{
+  "retail": [
+    "A walk-in shoe shop selling running gear on Main Street",
+    "A kiosk by the railway station for passing shoppers",
+    "We plan to rent a storefront where travelers buy maps",
+    "محل في الحي لبيع قطع الدراجات",
+    "كشك يبيع وجبات خفيفة للعمال في شارع المصانع",
+    "بقالة صغيرة قرب جامعة خاصة"
+  ],
+  "marketplace": [
+    "A marketplace connects rare book buyers to sellers worldwide",
+    "A platform to match pet owners with sitters for a commission",
+    "We bring farmers together with neighborhood bakers to negotiate flour orders",
+    "منصة تربط مصممي الشعارات بالعملاء مقابل عمولة",
+    "سوق إلكتروني يجمع ملاك الأراضي والمزارعين",
+    "الوساطة بين المرشدين والسياح بمقابل مالي"
+  ],
+  "software": [
+    "Software for legal teams to manage approvals on contracts",
+    "A B2B SaaS dashboard for companies monitoring fuel usage",
+    "A browser extension that flags duplicate warehouse entries",
+    "برنامج لإدارة الإجازات في الشركات الكبيرة",
+    "نظام يساعد فرق المبيعات على جدولة الاتصالات مع العملاء",
+    "أداة لتدقيق حسابات المصانع آليًا"
+  ],
+  "delivery": [
+    "Local shops share drivers and split the cost of deliveries",
+    "A shared route for pickups of flower orders from several stores",
+    "Two farms send their harvest to town together each morning",
+    "توصيل مشترك لسلع عدة متاجر في سيارة واحدة",
+    "نجمع طلبات الصيدليات ضمن مسار واحد",
+    "ورش الحي تتقاسم نقل البضائع لنفس الوجهة"
+  ],
+  "subscription": [
+    "Monthly soup subscription for offices with an option to renew",
+    "Members get a puzzle box every month until they cancel",
+    "Readers pay annually to keep receiving our magazine",
+    "صندوق ألعاب للقطط بنظام اشتراك شهري",
+    "يتلقى المشتركون عينة من العطور كل شهر",
+    "عضوية سنوية لنادي القراءة"
+  ],
+  "other": [
+    "An electric toothbrush that plays an alarm when held too firmly",
+    "Mobile game for teams to solve a puzzle every night",
+    "A charity coordinates free meals for families",
+    "A delivery van that runs on hydrogen",
+    "A free app for keeping track of books you own",
+    "Neighborhood gardeners share tools at a free monthly event",
+    "عدسة جديدة تحمي العين من أشعة الشمس",
+    "تطبيق يساعد الأطفال على تعلم القراءة",
+    "ورشة مجانية في الحي لصيانة الدراجات",
+    "أكياس آمنة لتغليف طلبات المطاعم",
+    "دورة لتعليم إدارة الشركات الناشئة",
+    "معرض شهري مجاني للفنون التشكيلية"
+  ]
+}
