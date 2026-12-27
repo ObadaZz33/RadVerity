@@ -52,7 +52,9 @@ The preview passes an empty environment to the worker. It serves the questionnai
 
 | Feature | Route | Server configuration |
 | --- | --- | --- |
-| Direct report | `POST /api/report` | D1 binding `DB`, `OPENAI_API_KEY` and optional `OPENAI_MODEL` |
+| [Workers AI](cloudflare.md) | `POST /api/report` | D1 binding `DB`, `REPORT_MODE=cloudflare`, `RADVERITY_AI_URL`, `RADVERITY_AI_SECRET` |
+| Private archive | `/owner` and `GET /api/owner/assessments` | `DB`, trusted Sites identity and single `RADVERITY_OWNER_EMAIL` |
+| Legacy direct report | `POST /api/report` | D1 binding `DB`, `OPENAI_API_KEY` and optional `OPENAI_MODEL` |
 | Queued report | `POST /api/report` | `DB`, `REPORT_MODE=codex_queue` and an authorized processor |
 | Job status | `GET /api/report-jobs/status` | `DB` and the visitor’s bearer receipt |
 | Market review | `POST /api/market-review` | `DB` and one or both of `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` |
@@ -64,8 +66,8 @@ Apply the SQL migrations in order to a dedicated database before enabling report
 ## Report lifecycle
 
 1. The browser sends the completed answers after **Finish**. The [router](../worker/router.js) checks the request origin, content type, payload size and shape.
-2. Direct mode calls a provider and validates its response against the [report schema](../worker/report.js). Queue mode records the job and returns a private receipt.
-3. In queue mode, a separate processor reads the assessment guide, claims a job and submits a validated report. A claim lasts 20 minutes. A job can be reclaimed if the processor stops responding.
+2. Cloudflare mode saves the submission and claims it for inference in the original request. The site checks the response against the [report schema](../worker/report.js). The private receipt lets the browser recover a result after an interruption.
+3. Legacy direct mode calls its configured provider. Legacy queue mode uses a separate processor with a 20-minute claim. Cloudflare mode disables the paid market review and does not fall back to either legacy mode.
 4. The [queue client](../public-site/queue-client.js) can resume polling after a refresh. [The report viewer](../public-site/report.js) displays the review alongside the user's own ratings.
 
-**Data handling.** Anyone with a valid receipt can open that report for seven days. Queued submissions and reports remain in the owner's archive after visitor access expires. Keep real ideas, receipts, claim tokens and exports out of issues, screenshots and test fixtures. Use fictional data when testing.
+**Data handling.** Anyone with a valid receipt can open that report for seven days. Submissions and reports remain in the owner's archive after visitor access expires. Keep real ideas, receipts, claim tokens and exports out of issues, screenshots and test fixtures. Use fictional data when testing.

@@ -1,5 +1,6 @@
 import { INSTRUCTIONS, REPORT_SCHEMA, validateReportInput } from './report.js';
 import { queueStore } from './report-queue.js';
+import { isOwner } from './owner.js';
 const obj = (properties) => ({
   type: 'object',
   properties,
@@ -178,17 +179,7 @@ export async function handleMcp(request, env, now, json) {
         name,
       )
     ) {
-      const email = (request.headers.get('oai-authenticated-user-email') || '').toLowerCase();
-      if (
-        !email ||
-        !(env.MCP_ADMIN_EMAILS || '')
-          .toLowerCase()
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .includes(email)
-      )
-        throw new Error('owner_required');
+      if (!isOwner(request, env)) throw new Error('owner_required');
     }
     let value;
     if (name === 'assessment_guide') value = guide();

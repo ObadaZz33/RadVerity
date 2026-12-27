@@ -1,6 +1,12 @@
 import { validateReport, validateReportInput } from './report.js';
 const RETENTION = 7 * 86400000,
   LEASE = 20 * 60000;
+const ANALYST = 'cloudflare';
+const AI_LEASE = 115000;
+// Worst-case reservation for 18,500 UTF-8 input bytes and 3,600 generated
+// tokens with Llama 3.3 70B. Unknown usage keeps the entire reservation.
+const RESERVE = 1320, DAILY_BUDGET = 8000;
+const publicErrors = new Set(['daily_limit', 'provider_busy', 'report_not_configured', 'incomplete_report']);
 const token = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) => v.toString(16).padStart(2, '0')).join('');
 const hash = async (text) =>
@@ -13,6 +19,22 @@ const fail = (code) => {
 export function queueStore(env, now = () => Date.now()) {
   if (!env.DB?.prepare) fail('report_unavailable');
   const query = (sql, ...args) => env.DB.prepare(sql).bind(...args);
+  const reserve = async () => {
+    const day = Math.floor(now() / 86400000);
+    const bucket = 'ai:neurons:' + day;
+    const row = await query(
+      `INSERT INTO market_review_rate_limits (bucket,request_count,expires_at) VALUES (?,?,?)
+       ON CONFLICT(bucket) DO UPDATE SET request_count=request_count+excluded.request_count
+       WHERE request_count+excluded.request_count<=? RETURNING request_count`,
+      bucket, RESERVE, (day + 2) * 86400000, DAILY_BUDGET,
+    ).first();
+    if (!row) fail('daily_limit');
+    return async (neurons) => {
+      if (!Number.isFinite(neurons) || neurons <= 0) return;
+      await query('UPDATE market_review_rate_limits SET request_count=request_count+? WHERE bucket=?',
+        Math.ceil(neurons)-RESERVE, bucket).run();
+    };
+  };
   // Receipt expiry limits visitor access; it must never delete the owner's archive.
   const cleanup = () => query('DELETE FROM market_review_rate_limits WHERE expires_at<=?', now()).run();
   const quota = async (key) => {
@@ -52,7 +74,7 @@ export function queueStore(env, now = () => Date.now()) {
       const id = crypto.randomUUID(),
         expiresAt = now() + RETENTION;
       await query(
-        `INSERT INTO report_jobs (id,receipt_hash,owner_id,input_json,status,report_json,created_at,updated_at,expires_at,attempts) VALUES (?,?,?,?,?,?,?,?,?,0) ON CONFLICT(receipt_hash) DO NOTHING`,
+        `INSERT INTO report_jobs (id,receipt_hash,owner_id,input_json,status,report_json,created_at,updated_at,expires_at,attempts,claimed_by) VALUES (?,?,?,?,?,?,?,?,?,0,?) ON CONFLICT(receipt_hash) DO NOTHING`,
         id,
         receiptHash,
         owner || null,
@@ -62,6 +84,7 @@ export function queueStore(env, now = () => Date.now()) {
         now(),
         now(),
         expiresAt,
+        !report && env.REPORT_MODE === ANALYST ? ANALYST : null,
       ).run();
       const saved = await query(
         'SELECT id,input_json,status,expires_at FROM report_jobs WHERE receipt_hash=?',
@@ -75,14 +98,56 @@ export function queueStore(env, now = () => Date.now()) {
         expiresAt: new Date(saved.expires_at).toISOString(),
       };
     },
-    async status(receipt) {
+    async analyze(receipt, generate) {
+      if (!/^[a-f0-9]{64}$/.test(receipt || '')) fail('not_found');
+      const receiptHash = await hash(receipt);
+      const lease = token();
+      // Only a visitor's own new or interrupted request can initiate inference.
+      // Existing archived submissions are never sent to a new provider.
+      const row = await query(
+        `UPDATE report_jobs SET status='processing',lease_token=?,lease_until=?,attempts=attempts+1,updated_at=?
+         WHERE receipt_hash=? AND claimed_by=? AND expires_at>? AND attempts<2
+         AND (status='queued' OR (status='processing' AND lease_until<=?)) RETURNING id,input_json`,
+        lease, now()+AI_LEASE, now(), receiptHash, ANALYST, now(), now(),
+      ).first();
+      if (!row) {
+        await query(`UPDATE report_jobs SET status='failed',lease_token=NULL,updated_at=?
+          WHERE receipt_hash=? AND claimed_by=? AND status='processing' AND attempts>=2 AND lease_until<=?`,
+          now(), receiptHash, ANALYST, now()).run();
+        return;
+      }
+      try {
+        const settle = await reserve();
+        const result = await generate(JSON.parse(row.input_json), env);
+        if (!validateReport(result?.report)) fail('incomplete_report');
+        await this.complete(ANALYST, {jobId:row.id, leaseToken:lease, report:result.report});
+        await settle(result.neurons).catch(() => {});
+      } catch (err) {
+        const error = publicErrors.has(err.message) ? err.message : 'report_failed';
+        await query(`UPDATE report_jobs SET status='failed',report_json=?,updated_at=?,lease_token=NULL
+          WHERE id=? AND lease_token=? AND status='processing'`,
+          JSON.stringify({error}), now(), row.id, lease).run();
+      }
+    },
+    async status(receipt, generate) {
       if (!/^[a-f0-9]{64}$/.test(receipt || '')) fail('not_found');
       const row = await query(
-        'SELECT status,report_json,input_json,updated_at FROM report_jobs WHERE receipt_hash=? AND expires_at>?',
+        'SELECT status,report_json,input_json,updated_at,lease_until,claimed_by FROM report_jobs WHERE receipt_hash=? AND expires_at>?',
         await hash(receipt),
         now(),
       ).first();
       if (!row) fail('not_found');
+      if (generate && row.claimed_by === ANALYST &&
+          (row.status === 'queued' || (row.status === 'processing' && row.lease_until <= now()))) {
+        await this.analyze(receipt, generate);
+        return this.status(receipt);
+      }
+      if (generate && row.claimed_by !== ANALYST && ['queued','processing'].includes(row.status))
+        return {status:'failed',error:'report_failed'};
+      if (row.status === 'failed' && row.claimed_by === ANALYST) {
+        const code = JSON.parse(row.report_json || '{}').error;
+        return {status:'failed',error:publicErrors.has(code) ? code : 'report_failed'};
+      }
       return {
         status: row.status,
         ...(row.status === 'completed'
@@ -102,7 +167,7 @@ export function queueStore(env, now = () => Date.now()) {
       ).run();
       const leaseToken = token();
       const row = await query(
-        `UPDATE report_jobs SET status='processing',lease_token=?,lease_until=?,claimed_by=?,attempts=attempts+1,updated_at=? WHERE id=(SELECT id FROM report_jobs WHERE expires_at>? AND attempts<3 AND (status='queued' OR (status='processing' AND lease_until<=?)) ORDER BY created_at LIMIT 1) RETURNING id,input_json`,
+        `UPDATE report_jobs SET status='processing',lease_token=?,lease_until=?,claimed_by=?,attempts=attempts+1,updated_at=? WHERE id=(SELECT id FROM report_jobs WHERE expires_at>? AND attempts<3 AND COALESCE(claimed_by,'')<>'cloudflare' AND (status='queued' OR (status='processing' AND lease_until<=?)) ORDER BY created_at LIMIT 1) RETURNING id,input_json`,
         leaseToken,
         now() + LEASE,
         owner,
@@ -204,7 +269,7 @@ export function queueStore(env, now = () => Date.now()) {
         jobId: r.id,
         status: r.status,
         input: JSON.parse(r.input_json),
-        report: r.report_json ? JSON.parse(r.report_json) : null,
+        report: r.status === 'completed' && r.report_json ? JSON.parse(r.report_json) : null,
         createdAt: new Date(r.created_at).toISOString(),
         updatedAt: new Date(r.updated_at).toISOString(),
         visitorLinkExpired: r.expires_at <= now(),
@@ -212,11 +277,11 @@ export function queueStore(env, now = () => Date.now()) {
     },
   };
 }
-export async function reportStatus(request, env, now, json) {
+export async function reportStatus(request, env, now, json, generate) {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
   try {
     return json(
-      await queueStore(env, now).status((request.headers.get('authorization') || '').replace(/^Bearer /, '')),
+      await queueStore(env, now).status((request.headers.get('authorization') || '').replace(/^Bearer /, ''), generate),
     );
   } catch (e) {
     return json(

@@ -52,18 +52,19 @@ The example is hand-written and available only in local preview. Generating a re
 
 ## Engineering
 
-The React workspace handles the questionnaire and scoring in the browser. A JavaScript worker serves the built app and validates reports. It supports direct provider responses and a D1-backed queue with a Model Context Protocol (MCP) processor.
+The React workspace handles the questionnaire and scoring in the browser. When a visitor presses **Finish**, the site saves the submission in D1, asks [Cloudflare Workers AI](docs/cloudflare.md) for an independent review and validates it before display. The review runs on the server without a desktop processor. A [bilingual classifier](docs/training.md) suggests a practical experiment when it recognizes the business model.
 
 | Start here | Purpose |
 | --- | --- |
 | [Workspace](client/workspace.js) · [Bilingual copy](client/strings.js) | Assessment flow, scores and saved ideas |
 | [Report viewer](public-site/report.js) | Report sections, charts and comparisons |
 | [Worker](worker/router.js) · [Report schema](worker/report.js) | Routing, validation and provider integration |
-| [Queue](worker/report-queue.js) · [MCP](worker/mcp.js) | Background processing and private receipts |
+| [Analyst](worker/cloudflare-report.js) · [Evaluation](docs/analysis-evaluation.md) | Rubric, evidence selection and fictional test cases |
+| [Storage](worker/report-queue.js) · [Owner access](worker/owner.js) | Usage budget, private receipts and the owner archive |
 | [Tests](tests/) · [Build](scripts/build-worker.mjs) | Scoring, rendering, storage, API behavior and bundle validation |
 
 Run `pnpm check` to execute the tests, build the worker and verify the resulting application. The [architecture guide](docs/architecture.md) covers the build, database migrations, runtime bindings and the separate reference client.
 
 ## Data and privacy
 
-Drafts and saved ideas live in browser storage. Pressing **Finish** on the hosted site sends the idea and answers for analysis. In queue mode, receipt links expire after seven days and archived reports remain available to the operator. Use fictional examples in issues and keep report links private.
+Drafts and saved ideas live in browser storage. Pressing **Finish** sends the idea and answers to the site for analysis through Cloudflare. A private receipt gives access to that submission for seven days. The site owner can review submitted answers and reports in the [private archive](https://radverity.com/owner) after that period. The training scripts use fictional descriptions only. Use fictional examples in issues and keep receipts private.

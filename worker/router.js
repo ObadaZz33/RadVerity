@@ -1,5 +1,7 @@
 import { validateReportInput } from './report.js';
 import { handleMcp } from './mcp.js';
+import { handleOwner } from './owner.js';
+import { cloudflarePayload, runCloudflareReport } from './cloudflare-report.js';
 import { queueStore, reportStatus } from './report-queue.js';
 const API_PATH = '/api/market-review';
 const STATUS_PATH = '/api/market-review/status';
@@ -36,7 +38,7 @@ function decodeAsset(asset) {
   return bytes;
 }
 
-function createWorker({ assets, runReview, runReport, now = () => Date.now() }) {
+function createWorker({ assets, runReview, runReport, runCloudflare = runCloudflareReport, now = () => Date.now() }) {
   const visitors = new Map();
 
   const allowRequest = async (request, env) => {
@@ -179,15 +181,35 @@ function createWorker({ assets, runReview, runReport, now = () => Date.now() }) 
     } catch {
       return jsonResponse({ error: 'invalid_request' }, 400);
     }
-    if (env.REPORT_MODE === 'codex_queue') {
+    if (env.REPORT_MODE === 'codex_queue' || env.REPORT_MODE === 'cloudflare') {
       try {
-        return jsonResponse(
-          await queueStore(env, now).create(input, {
-            ip: request.headers.get('cf-connecting-ip'),
-            receipt: request.headers.get('x-report-receipt'),
-          }),
-          202,
-        );
+        const cloud = env.REPORT_MODE === 'cloudflare';
+        if (cloud) {
+          if (!env.RADVERITY_AI_SECRET || !env.RADVERITY_AI_URL?.startsWith('https://'))
+            return jsonResponse({error:'report_not_configured'},503);
+          // The input is valid, but the combined UTF-8 prompt can still be
+          // oversized, particularly with a long Arabic description.
+          try {
+            cloudflarePayload(input);
+          } catch (error) {
+            if (error.message === 'invalid_request')
+              return jsonResponse({ error: 'request_too_large' }, 413);
+            throw error;
+          }
+        }
+        const store = queueStore(env, now);
+        const ticket = await store.create(input, {
+          ip: request.headers.get('cf-connecting-ip'),
+          receipt: request.headers.get('x-report-receipt'),
+        });
+        if (cloud && ['queued','processing'].includes(ticket.status)) {
+          // Keep the request open during inference. waitUntil alone has a short
+          // post-response window. A lost connection can resume with its receipt.
+          const work = store.status(ticket.receipt, runCloudflare);
+          ctx?.waitUntil?.(work.then(() => {}, () => {}));
+          ticket.status = (await work).status;
+        }
+        return jsonResponse(ticket, 202);
       } catch (e) {
         const code = ['rate_limited', 'daily_limit', 'invalid_request'].includes(e.message)
           ? e.message
@@ -247,20 +269,25 @@ function createWorker({ assets, runReview, runReport, now = () => Date.now() }) 
     async fetch(request, env = {}, ctx) {
       void ctx;
       const url = new URL(request.url);
+      if (url.pathname === '/owner' || url.pathname === '/owner/' || url.pathname.startsWith('/api/owner/'))
+        return handleOwner(request, env, now, jsonResponse);
       if (url.pathname === '/mcp') return handleMcp(request, env, now, jsonResponse);
-      if (url.pathname === '/api/report-jobs/status') return reportStatus(request, env, now, jsonResponse);
+      const cloud = env.REPORT_MODE === 'cloudflare';
+      if (url.pathname === '/api/report-jobs/status')
+        return reportStatus(request, env, now, jsonResponse, cloud ? runCloudflare : undefined);
       if (url.pathname === '/api/report') return detailedReport(request, env, url, ctx);
       if (url.pathname === STATUS_PATH) {
         if (request.method !== 'GET')
           return jsonResponse({ error: 'method_not_allowed' }, 405, { allow: 'GET' });
         return jsonResponse({
-          configuredProviders: [
+          configuredProviders: cloud ? [] : [
             ...(env.OPENAI_API_KEY ? ['openai'] : []),
             ...(env.ANTHROPIC_API_KEY ? ['claude'] : []),
           ],
         });
       }
-      if (url.pathname === API_PATH) return marketReview(request, env, url);
+      if (url.pathname === API_PATH)
+        return cloud ? jsonResponse({error:'not_found'},404) : marketReview(request, env, url);
       if (!['GET', 'HEAD'].includes(request.method)) {
         return new Response('Method not allowed', {
           status: 405,

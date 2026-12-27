@@ -55,35 +55,54 @@
   }
   async function poll(receipt, { signal, onStatus = () => {} } = {}) {
     if (!/^[a-f0-9]{64}$/.test(receipt)) throw new Error('not_found');
+    let failures = 0, interval = 2000;
     while (true) {
-      const body = await parse(
-        await fetch('/api/report-jobs/status', {
+      let response;
+      try {
+        response = await fetch('/api/report-jobs/status', {
           headers: { authorization: `Bearer ${receipt}` },
           cache: 'no-store',
           signal,
-        }),
-      );
+        });
+      } catch (error) {
+        if (signal?.aborted || error.name === 'AbortError') throw error;
+        if (error.name !== 'TypeError') throw error;
+      }
+      if (!response || response.status >= 500) {
+        if (++failures > 3) throw new Error('connection_lost');
+        await delay(1500 * 2 ** (failures - 1), signal);
+        continue;
+      }
+      failures = 0;
+      const body = await parse(response);
       if (body.status === 'completed') return body;
-      if (body.status === 'failed') throw new Error('report_failed');
+      if (body.status === 'failed') {
+        const reasons = ['daily_limit', 'provider_busy', 'incomplete_report', 'report_not_configured'];
+        const error = new Error(reasons.includes(body.error) ? body.error : 'report_failed');
+        error.terminal = true;
+        throw error;
+      }
       if (!['queued', 'processing'].includes(body.status)) throw new Error('report_unavailable');
       onStatus(body.status);
-      await delay(8000, signal);
+      await delay(interval, signal);
+      interval = Math.min(8000, interval + 1000);
     }
   }
   async function request(payload, options = {}) {
     const key = await keyFor(payload),
       cached = read(key);
     try {
-      if (
-        cached?.receipt &&
-        cached.submitted !== false &&
-        new Date(cached.expiresAt).getTime() > Date.now()
-      ) {
-        options.onStatus?.('queued');
-        return await poll(cached.receipt, options);
+      const current = cached?.receipt && new Date(cached.expiresAt).getTime() > Date.now();
+      if (current) {
+        // The original POST may have created the job before this browser lost its connection.
+        try {
+          return await poll(cached.receipt, options);
+        } catch (error) {
+          if (cached.submitted !== false || error.message !== 'not_found') throw error;
+        }
       }
       const receipt =
-        cached?.submitted === false
+        current && cached.submitted === false
           ? cached.receipt
           : Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) =>
               v.toString(16).padStart(2, '0'),
@@ -101,10 +120,12 @@
         return body;
       }
       save(key, { receipt: body.receipt, expiresAt: body.expiresAt, submitted: true });
-      options.onStatus?.('queued');
+      if (['queued', 'processing'].includes(body.status)) options.onStatus?.(body.status);
       return await poll(body.receipt, options);
     } catch (e) {
-      if (['report_failed', 'not_found', 'invalid_request'].includes(e.message)) remove(key);
+      if (e.terminal || ['not_found', 'invalid_request', 'request_too_large', 'daily_limit', 'rate_limited'].includes(e.message))
+        remove(key);
+      if (e.name === 'TypeError' && !options.signal?.aborted) throw new Error('connection_lost');
       throw e;
     }
   }

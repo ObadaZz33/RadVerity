@@ -38,6 +38,7 @@
       chartNote:
         'This matrix uses your feasibility and demand-risk answers; it is a planning aid, not a prediction.',
       chartNoStats: 'The numeric feasibility and demand-risk answers are not available for this report.',
+      chartError: 'This chart could not be displayed. Your written report is still available.',
       chartNoScores: 'No comparable 4P scores are available yet.',
       chartMax: 'Choose up to three saved ideas.',
       zoneUncertain: 'High uncertainty',
@@ -98,13 +99,12 @@
       basis: 'Basis of the assessment',
       scale:
         '0 = routine in the industry · 100 = no known equivalent anywhere. Novelty is not a prediction of business success.',
-      loading: 'Preparing your detailed report',
+      loading: 'Radverity is analyzing your answers',
       loadingBody:
-        'We are reviewing your answers across all four dimensions, competitors, resources and next steps. This can take a few minutes; your answers stay here.',
+        'Your report will appear here automatically. If you lose your connection, return in this browser to resume.',
       wait: 'Still working on the full report. You do not need to press Finish again.',
       idle: 'Your answers are ready',
-      idleBody:
-        'Generate your detailed report here. Reports stay in this tab; reopening the page may require a new analysis.',
+      idleBody: 'Generate your report here. You can return in this browser for seven days.',
       retry: 'Try again',
       generate: 'Generate report',
       edit: 'Review my answers',
@@ -114,16 +114,18 @@
           'Report generation is temporarily unavailable. Your answers have been kept; please try again later.',
         rate_limited: 'You have reached the review limit. Please wait about 10 minutes before trying again.',
         daily_limit: 'The daily report limit has been reached. Please try again tomorrow.',
+        request_too_large: 'Your answers are saved. Shorten your idea description or competitor list and try again.',
         invalid_request:
           'Some answers are incomplete. Review your idea details and answers before trying again.',
         incomplete_report:
           'The analysis did not return a complete report. Your answers are safe; please try again.',
         provider_busy: 'The analysis service is busy. Please try again later.',
         report_unavailable: 'The analysis could not be completed. Your answers are safe; please try again.',
-        timeout: 'The analysis took too long. Your answers are safe; please try again.',
+        timeout: 'This is taking longer than expected. Try again to check for your report.',
+        connection_lost: 'We lost the connection. Reconnect and try again to resume your report.',
       },
       privacy:
-        'Pressing Finish sends your idea and answers to Radverity for analysis by Radverity’s AI system. Radverity’s owner keeps a private record of your submission and report without automatic expiry and can retrieve or export it. Your private report link works for seven days; anyone holding it can view the report. Do not include personal or confidential information you do not want to share with the site operator.',
+        'When you press Finish, Radverity sends your idea and answers to Cloudflare Workers AI for analysis. Only the site owner can access the archive, which keeps your submission and report until the owner deletes them. Anyone with your private report link can read your report for seven days. Leave out sensitive details.',
       boundary:
         'This assessment uses your answers and general model knowledge, not live market research. Check important claims before committing resources.',
     },
@@ -159,6 +161,7 @@
       chartDemand: 'مخاطر طلب العملاء',
       chartNote: 'تعرض المصفوفة إجاباتك عن الجاهزية ومخاطر الطلب؛ وهي وسيلة للتخطيط وليست تنبؤًا بالنجاح.',
       chartNoStats: 'لا تتوفر في هذا التقرير درجات رقمية للجدوى ومخاطر الطلب.',
+      chartError: 'تعذّر عرض هذا الرسم. ما زال بإمكانك قراءة التحليل المكتوب.',
       chartNoScores: 'لا تتوفر درجات أبعاد قابلة للمقارنة بعد.',
       chartMax: 'يمكن اختيار ثلاث أفكار كحد أقصى.',
       zoneUncertain: 'عدم يقين مرتفع',
@@ -215,13 +218,12 @@
       basis: 'أساس هذا التقييم',
       scale:
         '٠ = أمر معتاد في القطاع · ١٠٠ = لا يوجد نظير معروف في أي مكان. الجدة ليست توقعًا لنجاح المشروع.',
-      loading: 'نجهّز تقريرك المفصّل',
+      loading: 'رادفيريتي تحلّل إجاباتك',
       loadingBody:
-        'نراجع إجاباتك عبر الأبعاد الأربعة والمنافسين والموارد والخطوات التالية. قد يستغرق ذلك بضع دقائق؛ إجاباتك تبقى هنا.',
+        'سيظهر تقريرك هنا تلقائيًا. إذا انقطع الاتصال، ارجع إلى الموقع من المتصفح نفسه لمتابعة طلبك.',
       wait: 'ما زلنا نعمل على التقرير الكامل. لا تحتاج إلى الضغط على «إنهاء» مرة أخرى.',
       idle: 'إجاباتك جاهزة للتحليل',
-      idleBody:
-        'ولّد تقريرك المفصّل هنا. يبقى التقرير في هذه الصفحة؛ وقد تحتاج إلى تحليل جديد بعد إعادة فتحها.',
+      idleBody: 'أنشئ تقريرك هنا. يمكنك الرجوع إليه من المتصفح نفسه لمدة سبعة أيام.',
       retry: 'إعادة المحاولة',
       generate: 'توليد التقرير',
       edit: 'مراجعة إجاباتي',
@@ -230,14 +232,16 @@
         report_not_configured: 'توليد التقارير غير متاح مؤقتًا. احتفظنا بإجاباتك؛ حاول مجددًا لاحقًا.',
         rate_limited: 'وصلت إلى حد التحليلات المتاحة. انتظر نحو عشر دقائق قبل إعادة المحاولة.',
         daily_limit: 'تم بلوغ الحد اليومي للتقارير. حاول مجددًا غدًا.',
+        request_too_large: 'إجاباتك محفوظة. اختصر وصف الفكرة أو قائمة المنافسين ثم حاول مجددًا.',
         invalid_request: 'بعض الإجابات غير مكتملة. راجع تفاصيل الفكرة والإجابات ثم حاول مجددًا.',
         incomplete_report: 'لم يصل التحليل كاملًا. إجاباتك محفوظة؛ يمكنك إعادة المحاولة.',
         provider_busy: 'خدمة التحليل مشغولة حاليًا. حاول مجددًا لاحقًا.',
         report_unavailable: 'تعذّر إكمال التحليل. إجاباتك محفوظة؛ يمكنك إعادة المحاولة.',
-        timeout: 'استغرق التحليل وقتًا أطول من المتاح. إجاباتك محفوظة؛ يمكنك إعادة المحاولة.',
+        timeout: 'استغرق التحليل وقتًا أطول من المتوقع. أعد المحاولة للتحقق من جاهزية تقريرك.',
+        connection_lost: 'انقطع الاتصال. تأكّد من اتصالك بالإنترنت ثم أعد المحاولة لمتابعة طلبك.',
       },
       privacy:
-        'بالضغط على «إنهاء» تُرسل فكرتك وإجاباتك إلى رادفيريتي لتحليلها بواسطة نظام رادفيريتي الذكي. يحتفظ مالك الموقع بسجل خاص للطلب والتقرير دون حذف تلقائي، ويمكنه استرجاعه أو تصديره. رابط تقريرك الخاص يعمل لسبعة أيام؛ وكل من يملكه يستطيع قراءة التقرير. لا تضع معلومات شخصية أو سرية لا تريد مشاركتها مع إدارة الموقع.',
+        'عند الضغط على «إنهاء التقييم»، تُرسل رادفيريتي فكرتك وإجاباتك إلى Cloudflare Workers AI لتحليلها. يحتفظ الموقع بطلبك وتقريرك في أرشيف خاص لا يطّلع عليه إلا مالك الموقع إلى أن يحذفهما. يمكن لمن يملك رابط تقريرك الخاص قراءته لمدة سبعة أيام. تجنّب إدخال معلومات حسّاسة.',
       boundary:
         'يعتمد التقييم على إجاباتك والمعرفة العامة للنموذج، وليس على بحث مباشر في السوق. تحقّق من الادعاءات المهمة قبل تخصيص الموارد.',
     },
@@ -379,13 +383,14 @@
     );
   }
   function FeasibilityMatrix({ stats, title, copy }) {
-    if (!stats) return h('p', { className: 'rv-chart-empty' }, copy.chartNoStats);
+    if (!Number.isFinite(stats?.feasibility) || !Number.isFinite(stats?.adoptionRisk))
+      return h('p', { className: 'rv-chart-empty' }, copy.chartNoStats);
     const x = 78,
       y = 32,
       w = 410,
       plotHeight = 242;
-    const fx = Math.max(0, Math.min(100, Number(stats.feasibility) || 0));
-    const risk = Math.max(0, Math.min(100, Number(stats.adoptionRisk) || 0));
+    const fx = Math.max(0, Math.min(100, stats.feasibility));
+    const risk = Math.max(0, Math.min(100, stats.adoptionRisk));
     const px = x + (w * fx) / 100,
       py = y + plotHeight - (plotHeight * risk) / 100;
     return h(
@@ -677,7 +682,13 @@
       return { failed: true };
     }
     render() {
-      return this.state.failed ? h('p', { role: 'alert' }, this.props.fallback) : this.props.children;
+      if (!this.state.failed) return this.props.children;
+      return h(
+        'div',
+        { className: 'rv-status', dir: this.props.dir },
+        h('p', { role: 'alert' }, this.props.fallback),
+        h('button', { type: 'button', className: 'button', onClick: this.props.onBack }, this.props.backLabel),
+      );
     }
   }
   function View({
@@ -724,7 +735,6 @@
       const timer = setTimeout(() => setSlow(true), 45000);
       return () => clearTimeout(timer);
     }, [state]);
-    const retryDisabled = false;
     const waiting = ['loading', 'queued', 'processing'].includes(state);
     const queueHeading =
       language === 'ar'
@@ -736,8 +746,8 @@
           : 'Radverity is analyzing your answers';
     const queueBody =
       language === 'ar'
-        ? 'سيظهر تقريرك هنا تلقائيًا عند اكتماله. مدة الانتظار تعتمد على توفر خدمة التحليل وعدد الطلبات. يمكنك الرجوع لاحقًا من نفس المتصفح؛ التقرير متاح لمدة سبعة أيام.'
-        : 'Your report will appear here automatically when complete. Waiting time depends on the analysis service and queue. Return using this browser to resume; reports are available for seven days.';
+        ? 'سيظهر تقريرك هنا تلقائيًا. يمكنك العودة إلى المتصفح نفسه لمتابعة طلبك لمدة سبعة أيام.'
+        : 'Your report will appear here automatically. You can return in this browser for seven days.';
     const queueErrors = {
       not_found:
         language === 'ar'
@@ -745,8 +755,8 @@
           : 'This report link is invalid or has expired.',
       report_failed:
         language === 'ar'
-          ? 'تعذّر إكمال التقرير بعد عدة محاولات. راجع إجاباتك وجرّب لاحقًا.'
-          : 'The report could not be completed after several attempts. Review your answers and try later.',
+          ? 'تعذّر إكمال التقرير. راجع إجاباتك وجرّب لاحقًا.'
+          : 'We could not complete your report. Review your answers and try again later.',
     };
     const header = h(
       'header',
@@ -754,7 +764,7 @@
       h('div', { className: 'eyebrow' }, c.eyebrow),
       h('h1', null, c.title),
       h('p', { className: 'rv-idea' }, title),
-      h('p', null, c.intro),
+      report && h('p', null, c.intro),
     );
     if (!report)
       return h(
@@ -786,7 +796,7 @@
                 ),
                 h(
                   'button',
-                  { type: 'button', className: 'button primary', disabled: retryDisabled, onClick: onRetry },
+                  { type: 'button', className: 'button primary', onClick: onRetry },
                   state === 'error' ? c.retry : c.generate,
                 ),
               ),
@@ -795,7 +805,10 @@
       );
     return h(
       ReportBoundary,
-      { key: report.generatedAt || title, fallback: c.errors.incomplete_report },
+      {
+        key: report.generatedAt || title, fallback: c.errors.incomplete_report,
+        dir: language === 'ar' ? 'rtl' : 'ltr', onBack: onEdit, backLabel: c.edit,
+      },
       h(
         'article',
         { className: 'rv-report', dir: language === 'ar' ? 'rtl' : 'ltr' },
@@ -1098,18 +1111,22 @@
             ),
           ),
         activePanel === 'charts' &&
-          h(ChartsPanel, {
-            report,
-            title,
-            selfScores,
-            chartStats,
-            savedIdeas: comparisonIdeas,
-            chartTab,
-            setChartTab,
-            selectedIdeas,
-            setSelectedIdeas,
-            copy: c,
-          }),
+          h(
+            ReportBoundary,
+            { fallback: c.chartError, onBack: () => setActivePanel('analysis'), backLabel: c.analysisTab },
+            h(ChartsPanel, {
+              report,
+              title,
+              selfScores,
+              chartStats,
+              savedIdeas: comparisonIdeas,
+              chartTab,
+              setChartTab,
+              selectedIdeas,
+              setSelectedIdeas,
+              copy: c,
+            }),
+          ),
       ),
     );
   }

@@ -1791,7 +1791,7 @@ const COPY = {
     step: 'Step',
     footer: 'A little clarity. A better next move.',
     framework: 'Grounded in Tidd & Bessant’s 4Ps',
-    privacy: 'Your progress stays on this device.',
+    privacy: 'Drafts are saved in this browser.',
     contextTitle: 'Good ideas start with context.',
     contextBody: 'Tell us a little about what you’re building. We’ll make the assessment relevant to you.',
     contextQuestions: [
@@ -2009,7 +2009,7 @@ const COPY = {
     step: 'المرحلة',
     footer: 'وضوح أكبر. خطوة أفضل.',
     framework: 'وفق أبعاد الابتكار الأربعة لتيد وبسّانت',
-    privacy: 'يُحفظ تقدّمك على هذا الجهاز.',
+    privacy: 'تُحفظ المسودات في هذا المتصفح.',
     contextTitle: 'الأفكار الجيدة تبدأ بفهم السياق.',
     contextBody: 'أخبرنا قليلًا عمّا تبنيه، لنقدّم تقييمًا يناسبك.',
     contextQuestions: ['من أين تبدأ؟', 'ماذا تبني؟', 'من تستهدف؟', 'ما نوع الحل؟'],
@@ -3078,13 +3078,16 @@ function App() {
     setReportState('loading');
     setReportError('');
     setDetailedReport(null);
-    const timeout = setTimeout(() => ctl.abort(new Error('timeout')), 165000);
+    const timeOut = () => ctl.abort(new Error('timeout'));
+    let timeout = setTimeout(timeOut, 165000);
     try {
       const result = await window.RadverityReport.request(buildHostedReviewPayload(draft, s, T, lang), {
         signal: ctl.signal,
         onStatus: (status) => {
+          if (reportTicket.current !== ticket) return;
           clearTimeout(timeout);
-          if (reportTicket.current === ticket) setReportState(status);
+          timeout = setTimeout(timeOut, 165000);
+          setReportState(status);
         },
       });
       if (reportTicket.current !== ticket) return;
@@ -3716,7 +3719,6 @@ function App() {
                 ? 'سيحلّل التقرير إجاباتك ويشرح درجات الابتكار والمنافسين والطلب والموارد والمخاطر وخطواتك التالية، ضمن هذه الصفحة.'
                 : 'Your report will explain the innovation scores, competitors, demand, resources, risks and next steps, right here.',
             ),
-            h('p', { className: 'helper' }, window.RadverityReport.copy[lang].privacy),
           ),
           h('div', { className: 'insight-card' }, h('h3', null, C.reviewTip), h('p', null, C.reviewTipBody)),
         ),
@@ -3724,6 +3726,8 @@ function App() {
       h(
         'div',
         { className: 'card', style: { marginTop: 24 } },
+        h('p', { id: 'report-privacy', className: 'helper', style: { marginBottom: 16 } },
+          window.RadverityReport.copy[lang].privacy),
         h(
           'div',
           { className: 'nav-actions' },
@@ -3744,6 +3748,7 @@ function App() {
               endIcon: 'ArrowUpRight',
               disabled: busy,
               onClick: finish,
+              'aria-describedby': 'report-privacy',
             },
             C.generate,
           ),

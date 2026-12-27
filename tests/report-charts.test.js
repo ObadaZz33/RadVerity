@@ -41,9 +41,13 @@ test('matrix places the idea using feasibility and adoption risk in either langu
 });
 
 test('missing feasibility data is identified instead of plotting zeroes', () => {
-  const html = render('matrix', 'en');
-  assert.match(html, /rv-chart-empty/);
-  assert.doesNotMatch(html, /<svg/);
+  for (const stats of [undefined, {}, { feasibility: 60, adoptionRisk: null }, { feasibility: 40 }]) {
+    const html = render('matrix', 'en', stats);
+    assert.match(html, /rv-chart-empty/);
+    assert.doesNotMatch(html, /<svg/);
+  }
+  const zeroes = render('matrix', 'ar', { feasibility: 0, adoptionRisk: 0 });
+  assert.match(zeroes, /<circle cx="78" cy="274"/);
 });
 
 test('radar includes both the user and review series', () => {
