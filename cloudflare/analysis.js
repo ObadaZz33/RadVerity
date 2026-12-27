@@ -1,5 +1,6 @@
 // Independent Cloudflare Worker. No database, visitor receipts, logging or client API keys.
 import { selectExperiment } from './experiments.js';
+import { addMeasure } from './measure.js';
 
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const reply = (value, status = 200) =>
@@ -50,7 +51,7 @@ export default {
         Number.isFinite(usage?.neurons) && usage.neurons > 0
           ? { ...usage, neurons: usage.neurons + experiment.cost }
           : usage;
-      return reply({ response: result.response, usage: combined });
+      return reply({ response: addMeasure(result.response, experiment.choice), usage: combined });
     } catch (err) {
       const detail = String(err?.message || '');
       if (/daily|free allocation|neurons limit|quota exceeded/i.test(detail))

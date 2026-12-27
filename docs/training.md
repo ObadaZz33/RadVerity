@@ -18,6 +18,8 @@ The classifier can select a walk-in retail test, a two-sided marketplace trial, 
 
 The [first 72 examples](../training/examples.json) also train the word-based fallback. The [additional 56](../training/semantic-examples.json) include paraphrases, colloquial Arabic and near misses. Both files are fictional. No customer data or report receipts enter training.
 
+For a stronger match (a class share of at least 0.70), [a measurement check](../cloudflare/measure.js) looks at the proposed demand test. If the writer missed the relevant measure, the service adds a conditional suggestion in the requested language. For instance, offering free samples cannot demonstrate that customers will pay to renew. The check uses keywords, so it can miss a paraphrase. It never changes submitted evidence or scores.
+
 ## Evaluation on separate descriptions
 
 [These 42 examples](../training/held-out.json) include 30 cases with a target experiment and 12 where the correct action is to skip. The evaluation script checks for duplicates across the sets. The threshold and weights were fixed before this evaluation.

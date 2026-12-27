@@ -33,13 +33,17 @@ export async function selectExperiment(ai, messages, timeoutMs = 3500) {
     ]);
     const observed = result?.usage?.neurons;
     if (Number.isFinite(observed) && observed > 0) cost = observed;
-    const { label } = predict(model, result.data[0]);
+    const { label, share } = predict(model, result.data[0]);
     const note = notes[label]?.[input.language === 'ar' ? 'ar' : 'en'];
     const system = messages[0].content.split('\n').filter((line) => !known.has(line));
     if (note) system.splice(Math.max(system.length - 1, 0), 0, note);
     const content = system.join('\n');
     if (utf8.encode(content + messages[1].content).length > 18500) return { messages, cost };
-    return { messages: [{ role: 'system', content }, messages[1]], cost };
+    return {
+      messages: [{ role: 'system', content }, messages[1]],
+      cost,
+      choice: { label, share, language: input.language },
+    };
   } catch {
     // A failure of the optional selector must not interrupt the primary analysis.
     return { messages, cost };
