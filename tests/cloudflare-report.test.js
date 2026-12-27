@@ -84,6 +84,42 @@ test('Arabic string output uses Arabic definitions and evidence, including inter
   assert.match(report.confidence.basis, /[ا-ي]/);
 });
 
+test('unverified percentages in suggested success criteria are flagged in the report language', async () => {
+  for (const [input, verdict, target, guard] of [
+    [retail, 'Routine shop', 'Sales up by 20%.', /proposed target/],
+    [exchange, 'التوزيع مشترك', 'زيادة المبيعات بنسبة ٢٠٪.', /تحقّق من ملاءمة/],
+  ]) {
+    const draft = modelReply();
+    draft.summary.verdict = verdict;
+    draft.actionPlan[2].success = target;
+    const { report } = await runCloudflareReport(input, env, reply(draft));
+    assert.match(report.actionPlan[2].success, guard);
+    assert.ok(report.actionPlan[2].success.endsWith(target));
+  }
+});
+
+test('a plan that skips agreement or stacks invented percentages becomes a reversible pilot', async () => {
+  for (const [input, verdict, action, guard] of [
+    [retail, 'Routine shop', 'Start without a written agreement', /Before testing/],
+    [exchange, 'التوزيع مشترك', 'تبادل الخضار دون اتفاق على تقاسم الخسائر', /قبل التجربة/],
+    [exchange, 'التوزيع مشترك', 'قياس الأرباح', /راقب عميلًا/],
+  ]) {
+    const draft = modelReply();
+    draft.summary.verdict = verdict;
+    draft.actionPlan[0].action = action;
+    if (action === 'قياس الأرباح') {
+      draft.actionPlan[0].success = 'زيادة بنسبة ٢٠٪';
+      draft.actionPlan[1].success = 'زيادة بنسبة 30%';
+    }
+    const {report} = await runCloudflareReport(input, env, reply(draft));
+    assert.match(report.summary.firstStep, guard);
+    assert.equal(report.summary.firstStep, report.actionPlan[0].action);
+    assert.doesNotMatch(JSON.stringify(report.actionPlan), /[%٪]/);
+    assert.match(report.actionPlan[2].success, /Stop if|توقّف إذا/);
+    assert.equal(validateReport(report),true);
+  }
+});
+
 test('bad input and insecure or absent endpoints are rejected before sending customer data', async () => {
   let sent = false;
   const fetcher = () => { sent = true; };

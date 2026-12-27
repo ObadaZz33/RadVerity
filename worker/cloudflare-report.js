@@ -46,6 +46,7 @@ Write as if helping the founder decide what to do tomorrow. Every section needs 
 summary.understanding = one factual sentence naming the customer, offer and transaction or workflow. Never describe your understanding or confidence here. verdict = explain the main differentiator or why customers may stay with their current choice. firstStep = a reversible real-world test of the biggest uncertainty before an expensive commitment. If a lease is unsigned, test the location before signing. If cooperation is essential, obtain agreement on a specific handoff first.
 demand.evidence = only actual behavior or research already reported. If none, explicitly state which evidence is absent. Never turn missing interviews, projections or intended tests into evidence. demand.test = how to observe willingness to switch or pay. assets = who controls each critical resource, what is already owned and what still needs approval. Identify one or two prioritized risks and one specific opportunity.
 actionPlan = three validation experiments in this exact order. Step 1 must perform summary.firstStep. Step 2 runs a small trial with existing resources. Step 3 compares observed outcomes to the usual alternative and states when to stop. No commitments before testing. Never recommend signing a lease, purchasing equipment, scaling or launching as a validation step. Each action names who does what with which resource. Each success condition must be observable (a paid transaction, count, time or comparison with a baseline). Avoid "do research", "validate demand", "improve efficiency" and "positive feedback". Example for a clothing repair service: "Offer pickup at a dorm for one evening, log each paid repair" with "Proceed only if fees cover the pickup trip." Treat targets as prospective pilot rules. Do not invent past results, deadlines, financial figures, commitments or legal conclusions.
+Use break-even comparisons instead of invented percentage targets. Make any required partner agreement a prerequisite for the trial.
 No live search. Use low confidence when the region, industry or crucial details are unclear. Separate assumptions from evidence. Omit ambiguous or unverified names. Set similar to [] unless confident a named real company or product exists and is relevant. Do not invent competitors, citations or current market facts.
 Use plain, direct language and concrete details unique to this idea. No introductions, HTML, Markdown, links or filler. Aim for 450–650 words in total. One short sentence per field, one item per list unless specified above. Empty strengths or assumptions are fine if unsupported.`;
 
@@ -86,11 +87,48 @@ function difference(self, score, language) {
   return `Your rating was ${self}/100. The review is ${points} ${points === 1 ? 'point' : 'points'} ${score > self ? 'higher' : 'lower'}.`;
 }
 
+const percentage = /[%٪]|\bpercent(?:age)?\b|بالمئة|بالمائة/iu;
+const skipsConsent = /\bwithout (?:first )?(?:(?:obtaining|securing|getting|an?|the|prior|formal|written|signed|partner|their|any) )*(?:agreement|permission|consent|approval)\b|(?:دون|بلا|قبل)\s+(?:الحصول على |أخذ |توقيع |إبرام )?(?:ال)?(?:اتفاق|موافقة|إذن)/iu;
+
+function reviewPlan(draft, language) {
+  const ar = language === 'ar';
+  const plan = draft.actionPlan;
+  const missingConsent = plan.some(item => skipsConsent.test(item.action));
+  const repeatedTargets = plan.filter(item => percentage.test(item.success)).length >= 2;
+  // Never turn an explicit waiver of consent or a ladder of arbitrary
+  // percentage targets into the founder's first move.
+  if (missingConsent || repeatedTargets) {
+    const first = missingConsent
+      ? (ar
+        ? {goal:'الاتفاق على المسؤوليات', action:'قبل التجربة، اسأل كل طرف عن دوره ومن يتحمّل التكلفة أو الخسارة.', success:'يوافق كل طرف على دوره وحدود مسؤوليته. أوقف التجربة إن بقي خلاف.'}
+        : {goal:'Agree on responsibilities', action:'Before testing, ask each partner who does the work and who covers any cost or loss.', success:'Proceed only if each partner agrees to their role and share of the risk.'})
+      : (ar
+        ? {goal:'قياس الوضع الحالي', action:'راقب عميلًا يحل المشكلة بطريقته المعتادة وسجّل الوقت والتكلفة والنتيجة.', success:'لديك حالة فعلية للمقارنة وقياس ما تغيّر.'}
+        : {goal:'Measure the current alternative', action:'Observe a customer handling the problem as usual and record time, cost and outcome.', success:'You have a real baseline to compare with the trial.'});
+    const trial = ar
+      ? {goal:'تجربة محدودة', action:'بعد الموافقة، جرّب الحل مرة واحدة بالموارد المتاحة. سجّل الوقت والتكلفة والنتيجة وقارنها بالطريقة المعتادة.', success:'يمكنك تحديد ما تحسّن وما كلّفه التغيير.'}
+      : {goal:'Run a small trial', action:'With permission, try the idea once using existing resources. Compare time, cost and outcome with the usual approach.', success:'You can identify what improved and what the change cost.'};
+    const compare = ar
+      ? {goal:'قرار الاستمرار', action:'احسب قيمة المنفعة الفعلية من التجربة واطرح تكلفة العمل والموارد الإضافية.', success:'توقّف إذا لم تغطّ المنفعة التكلفة الإضافية أو إذا رفض المشاركون تكرار التجربة.'}
+      : {goal:'Decide whether to repeat', action:'Compare the value gained in the trial with the extra work and resources it required.', success:'Stop if the gain does not cover the extra cost or participants decline a repeat.'};
+    draft.actionPlan = [first, trial, compare];
+    return;
+  }
+  for (const item of plan) {
+    if (percentage.test(item.success)) {
+      item.success = ar
+        ? 'تحقّق من ملاءمة هذه النسبة لتكاليفك قبل اعتمادها. ' + item.success
+        : 'Check this proposed target against your costs before using it. ' + item.success;
+    }
+  }
+}
+
 function completeDraft(raw, input) {
   const draft = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!validateReport(draft, draftSchema)) throw new Error('incomplete_report');
   const { language } = input;
   const copy = definitions[language];
+  reviewPlan(draft, language);
   // The summary and detailed plan should always recommend the same initial experiment.
   draft.summary.firstStep = draft.actionPlan[0].action;
   const verdict = draft.summary.verdict;
